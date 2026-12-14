@@ -744,6 +744,8 @@ function handleTeacherRegistration(event) {
 
   const teacherId = $("teacherId")?.value.trim() || "";
 
+  const email = $("teacherEmail")?.value.trim().toLowerCase() || "";
+
   const password = $("teacherPassword")?.value || "";
 
   const confirmPassword = $("teacherPasswordConfirm")?.value || "";
@@ -760,14 +762,19 @@ function handleTeacherRegistration(event) {
 
 
 
-  if (!name || !teacherId || !section) {
+  if (!name || !teacherId || !email || !section) {
 
-    setError("teacherRegisterError", "Please complete all required fields.");
+    setError("teacherRegisterError", "Please complete all required fields, including your email address.");
 
     return;
 
   }
 
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError("teacherRegisterError", "Please enter a valid email address.");
+    return;
+  }
 
 
   if (password.length < 8) {
@@ -833,6 +840,11 @@ function handleTeacherRegistration(event) {
   }
 
 
+  if (users.some((user) => String(user.email || "").trim().toLowerCase() === email)) {
+    setError("teacherRegisterError", "That email address is already registered.");
+    return;
+  }
+
 
   const teacher = {
 
@@ -852,7 +864,7 @@ function handleTeacherRegistration(event) {
 
     roomPassword,
 
-    email: "",
+    email,
 
     contact: "",
 
@@ -983,7 +995,10 @@ function handleStudentRegistration(event) {
   const name = $("studentName")?.value.trim() || "";
 
   const lrn = $("studentLrn")?.value.trim() || "";
-    const section = $("studentSectionName")?.value || "";
+
+  const email = $("studentEmail")?.value.trim().toLowerCase() || "";
+
+  const section = $("studentSectionName")?.value || "";
 
   const roomPassword = $("studentRoomPassword")?.value || "";
 
@@ -997,9 +1012,9 @@ function handleStudentRegistration(event) {
 
 
 
-  if (!name || !lrn || !section || !roomPassword || !password) {
+  if (!name || !lrn || !email || !section || !roomPassword || !password) {
 
-    setError("studentRegisterError", "Please complete all required fields.");
+    setError("studentRegisterError", "Please complete all required fields, including your email address.");
 
     return;
 
@@ -1015,6 +1030,11 @@ function handleStudentRegistration(event) {
 
   }
 
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError("studentRegisterError", "Please enter a valid email address.");
+    return;
+  }
 
 
   if (password.length < 8) {
@@ -1049,6 +1069,11 @@ function handleStudentRegistration(event) {
 
   }
 
+
+  if (users.some((user) => String(user.email || "").trim().toLowerCase() === email)) {
+    setError("studentRegisterError", "That email address is already registered.");
+    return;
+  }
 
 
   const teacher = users.find((user) =>
@@ -1095,7 +1120,7 @@ function handleStudentRegistration(event) {
 
     teacherId: teacher.id,
 
-    email: "",
+    email,
 
     contact: "",
 
